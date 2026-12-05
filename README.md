@@ -48,9 +48,14 @@ Training sets generated during active learning (AL).
 #### Validation Sets
 - `./lipf6_solutions/validation_sets/`: Validation sets used for assessing force accuracy.
 
-### 4. Processing Example
+### 4. Processing Examples
+
+#### 4.1 Ionic conductivity
 - `./scripts/conductivity/conductivity_ACF_example.ipynb`: minimal example that converts the existing Li/P current autocorrelation into a cumulative Green–Kubo ionic conductivity curve.
 - `./scripts/conductivity/mtpedqrd/3ec7emc_T280/`: example input data used by the `conductivity_ACF_example.ipynb`.
+
+#### 4.2 Radial distribution functions (RDFs)
+- `./scripts/RDFs/validate_rdfs.ipynb`: minimal notebook that computes Li–O RDFs from the simulation trajectories in `MD_trajectories/` and compares them with the AIMD and ReaxFF references. The trajecotires were subsampled to reduce the file size.
 
 ---
 
