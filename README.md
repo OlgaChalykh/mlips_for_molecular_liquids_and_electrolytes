@@ -57,6 +57,9 @@ Training sets generated during active learning (AL).
 #### 4.2 Radial distribution functions (RDFs)
 - `./scripts/RDFs/validate_rdfs.ipynb`: minimal notebook that computes Li–O RDFs from the simulation trajectories in `MD_trajectories/` and compares them with the AIMD and ReaxFF references. The trajecotires were subsampled to reduce the file size.
 
+#### 4.3 Ion-pair analysis
+- `./scripts/ion_pair_analysis/solvation_analysis.ipynb`: minimal example that classifies Li environments from example simulation trajectory as CIP, SSIP, AGG, or Network and reports their ratios.
+
 ---
 
 ## ⚠️ Important Usage Notes
