@@ -1,0 +1,137 @@
+LAMMPS (22 Jul 2025 - Update 6)
+Reading data file ...
+  orthogonal box = (0 0 0) to (23.243341 23.243341 23.243341)
+  2 by 2 by 4 MPI processor grid
+  reading atoms ...
+  1144 atoms
+  read_data CPU = 0.022 seconds
+544 atoms in group H
+296 atoms in group C
+240 atoms in group O
+48 atoms in group F
+8 atoms in group Li
+8 atoms in group P
+1080 atoms in group Sol
+16 atoms in group EC_calc_manual
+Extrapolation control is off
+Neighbor list info ...
+  update: every = 1 steps, delay = 1 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 10.5
+  ghost atom cutoff = 10.5
+  binsize = 5.25, bins = 5 5 5
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair mlip4_long_range, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) fix mlip4_qeq, perpetual, copy from (1)
+      attributes: full, newton on
+      pair build: copy
+      stencil: none
+      bin: none
+Setting up Verlet run ...
+  Unit style    : metal
+  Current step  : 0
+  Time step     : 0.001
+Per MPI rank memory allocation (min/avg/max) = 3.664 | 3.667 | 3.67 Mbytes
+   Step         TotEng         PotEng         KinEng          Temp         Enthalpy        Volume         Press         Density    
+         0  -6592.8244     -6634.1928      41.368417      280           -6596.4173      12557.283     -458.41515      1.2111071    
+     20000  -6597.929      -6640.0075      42.078447      284.8058      -6619.7725      12673.943     -2761.3436      1.1999592    
+     40000  -6598.1499     -6639.6393      41.489399      280.81886     -6587.4074      12556.127      1370.7488      1.2112186    
+     60000  -6597.7898     -6640.3846      42.594757      288.30042     -6560.2832      12469.129      4819.2742      1.2196693    
+     80000  -6600.9492     -6641.1355      40.186287      271.99881     -6615.2843      12765.526     -1799.1702      1.1913503    
+    100000  -6600.9561     -6642.1408      41.184759      278.75692     -6605.0017      12699.504     -510.40095      1.1975439    
+    120000  -6601.7509     -6642.6008      40.849963      276.49087     -6600.4697      12761.371      160.84428      1.1917383    
+    140000  -6599.7626     -6640.7477      40.985113      277.40563     -6592.6192      12709.565      900.49166      1.1965959    
+    160000  -6597.4995     -6641.0917      43.592213      295.05165     -6589.0326      13169.932      1030.0347      1.1547678    
+    180000  -6600.7561     -6640.542       39.785936      269.28906     -6591.3879      12540.806      1196.8544      1.2126983    
+    200000  -6601.0099     -6642.755       41.74507       282.54936     -6619.9851      12511.724     -2429.8474      1.2155171    
+    220000  -6602.4387     -6642.8916      40.452915      273.80347     -6591.9208      12743.03       1322.4171      1.1934535    
+    240000  -6600.2898     -6641.0688      40.77892       276.01002     -6604.6686      12821.641     -547.16815      1.1861364    
+    260000  -6600.4692     -6642.7914      42.322248      286.45596     -6588.8959      12587.527      1473.083       1.2081972    
+    280000  -6601.5917     -6641.8642      40.272518      272.58247     -6592.9128      12601.052      1103.4926      1.2069004    
+    300000  -6599.9868     -6642.5277      42.540903      287.93592     -6604.6742      12641.163     -594.09393      1.2030708    
+    320000  -6602.4515     -6643.067       40.615462      274.90366     -6591.364       12524.925      1418.296       1.2142359    
+    340000  -6598.8875     -6641.7021      42.814647      289.78873     -6610.5536      12573.738     -1486.5223      1.2095221    
+    360000  -6603.2288     -6644.3156      41.086794      278.09385     -6597.7165      12482.558      707.52672      1.2183572    
+    380000  -6602.4992     -6643.3316      40.832479      276.37253     -6589.6881      12291.517      1669.8996      1.2372935    
+    400000  -6601.6481     -6643.4697      41.821575      283.06718     -6603.0652      12240.029     -185.48886      1.2424982    
+    420000  -6600.6135     -6642.3465      41.733067      282.46812     -6596.8089      12353.534      493.42485      1.231082     
+    440000  -6602.0431     -6643.7076      41.664448      282.00367     -6613.7605      12611.778     -1488.5542      1.2058739    
+    460000  -6600.0572     -6641.9833      41.926043      283.77426     -6579.2268      12382.489      2695.2584      1.2282033    
+    480000  -6601.3706     -6642.0619      40.69134       275.41724     -6611.0866      12757.365     -1220.2148      1.1921125    
+    500000  -6602.3367     -6644.0013      41.664645      282.00501     -6595.2782      12492.992      905.22134      1.2173396    
+Loop time of 8104.31 on 16 procs for 500000 steps with 1144 atoms
+
+Performance: 5.330 ns/day, 4.502 hours/ns, 61.696 timesteps/s, 70.580 katom-step/s
+98.0% CPU use with 16 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 7007.8     | 7063.2     | 7085.1     |  23.2 | 87.15
+Neigh   | 98.222     | 100.75     | 102.41     |  10.8 |  1.24
+Comm    | 229.36     | 251.22     | 306.61     | 122.6 |  3.10
+Output  | 0.0012841  | 0.0016307  | 0.0066446  |   3.2 |  0.00
+Modify  | 682.89     | 684.8      | 687.38     |   4.4 |  8.45
+Other   |            | 4.379      |            |       |  0.05
+
+Nlocal:           71.5 ave          83 max          63 min
+Histogram: 1 1 1 3 6 1 0 2 0 1
+Nghost:        2531.88 ave        2572 max        2466 min
+Histogram: 1 0 0 3 2 1 2 3 0 4
+Neighs:              0 ave           0 max           0 min
+Histogram: 16 0 0 0 0 0 0 0 0 0
+FullNghs:      31760.9 ave       37222 max       27723 min
+Histogram: 1 1 3 3 4 1 1 1 0 1
+
+Total # of neighbors = 508174
+Ave neighs/atom = 444.20804
+Neighbor list builds = 101954
+Dangerous builds = 0
+Extrapolation control is off
+Setting up Verlet run ...
+  Unit style    : metal
+  Current step  : 500000
+  Time step     : 0.001
+Per MPI rank memory allocation (min/avg/max) = 5.181 | 5.184 | 5.187 Mbytes
+   Step         TotEng          Temp          Press         Enthalpy        Volume        Density       c_msdP[4]      c_msdLi[4]    c_msdSol[4]  
+    500000  -6602.3367      282.00501      905.22134     -6595.2782      12492.992      1.2173396      0              0              0            
+   1000000  -6601.7567      281.0812       1548.492      -6589.7794      12392.537      1.2272075      15.055967      10.336783      67.192314    
+   1500000  -6597.3202      292.82865      533.41704     -6593.1734      12455.518      1.2210022      53.273642      19.260291      114.32654    
+   2000000  -6600.1095      289.06974      1568.4752     -6587.6997      12676.414      1.1997252      81.620752      34.788365      187.49498    
+   2500000  -6599.7176      282.59425     -2218.7795     -6617.37        12746.759      1.1931044      88.102393      65.33504       258.84419    
+   3000000  -6600.0246      293.75136      1625.5273     -6587.3478      12494.691      1.2171741      108.31732      84.31611       298.01489    
+Loop time of 41525.5 on 16 procs for 2500000 steps with 1144 atoms
+
+Performance: 5.202 ns/day, 4.614 hours/ns, 60.204 timesteps/s, 68.873 katom-step/s
+98.0% CPU use with 16 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 35615      | 35672      | 35773      |  21.3 | 85.90
+Neigh   | 493.01     | 497.87     | 505.89     |  12.9 |  1.20
+Comm    | 1166.8     | 1265       | 1323.4     | 112.6 |  3.05
+Output  | 0.14404    | 0.62768    | 0.66975    |  15.8 |  0.00
+Modify  | 4054.6     | 4062.9     | 4067.9     |   5.0 |  9.78
+Other   |            | 26.68      |            |       |  0.06
+
+Nlocal:           71.5 ave          76 max          61 min
+Histogram: 1 0 0 1 1 0 3 2 5 3
+Nghost:        2555.38 ave        2619 max        2499 min
+Histogram: 2 2 1 2 2 1 2 1 1 2
+Neighs:              0 ave           0 max           0 min
+Histogram: 16 0 0 0 0 0 0 0 0 0
+FullNghs:      31690.9 ave       34292 max       26547 min
+Histogram: 1 0 1 1 0 1 4 4 2 2
+
+Total # of neighbors = 507054
+Ave neighs/atom = 443.22902
+Neighbor list builds = 509156
+Dangerous builds = 0
+All done!
+average electric conductivity: 0.636889725989916 [S/m] @ 280 K
+Total wall time: 13:47:23

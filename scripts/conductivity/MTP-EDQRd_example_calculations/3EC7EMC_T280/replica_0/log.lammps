@@ -1,0 +1,286 @@
+LAMMPS (22 Jul 2025 - Update 6)
+#-----------------------------------------------------------------------------
+#----------------------------- General setting -------------------------------
+#-----------------------------------------------------------------------------
+clear
+units metal
+dimension 3
+boundary p p p
+atom_style charge
+
+#-----------------------------------------------------------------------------
+#---------------------------- Importing atoms --------------------------------
+#-----------------------------------------------------------------------------
+read_data ini_conf.data
+Reading data file ...
+  orthogonal box = (0 0 0) to (23.243341 23.243341 23.243341)
+  2 by 2 by 4 MPI processor grid
+  reading atoms ...
+  1144 atoms
+  read_data CPU = 0.016 seconds
+
+#-----------------------------------------------------------------------------
+#------------------------- Interatomic Potential -----------------------------
+#-----------------------------------------------------------------------------
+pair_style mlip4_long_range mlip_filename=/home/m.polovinkin/ECEMC/charges_calcs/mtp_edqrd/pot.json
+pair_coeff * *
+
+fix qeq all mlip4_qeq /home/m.polovinkin/ECEMC/charges_calcs/mtp_edqrd/equil.json 1 0
+
+#-----------------------------------------------------------------------------
+#-------------------- Grouping for MSD calculations---------------------------
+#-----------------------------------------------------------------------------
+
+group H type 1
+544 atoms in group H
+group C type 2
+296 atoms in group C
+group O type 3
+240 atoms in group O
+group F type 4
+48 atoms in group F
+group Li type 5
+8 atoms in group Li
+group P type 6
+8 atoms in group P
+
+group Sol type 1 2 3
+1080 atoms in group Sol
+group EC_calc_manual type 5 6
+16 atoms in group EC_calc_manual
+
+variable manual_q_Li equal 1.0    # +1 charge for Li
+variable manual_q_P  equal -1.0   # -1 charge for P
+
+variable q_mult atom (type==5)*${manual_q_Li} + (type==6)*${manual_q_P} + (type!=5&&type!=6)*0.0
+variable q_mult atom (type==5)*1 + (type==6)*${manual_q_P} + (type!=5&&type!=6)*0.0
+variable q_mult atom (type==5)*1 + (type==6)*-1 + (type!=5&&type!=6)*0.0
+
+#-----------------------------------------------------------------------------
+#----------------------------- Other Settings --------------------------------
+#-----------------------------------------------------------------------------
+variable T equal 280
+variable P equal 0
+variable V equal vol
+variable dt equal 0.001
+timestep ${dt}
+timestep 0.001
+
+neighbor 0.5 bin
+neigh_modify delay 1 check yes
+
+#-----------------------------------------------------------------------------
+#----------------------------- Output Settings -------------------------------
+#-----------------------------------------------------------------------------
+thermo_style custom step etotal pe ke temp enthalpy vol press density
+
+#-----------------------------------------------------------------------------
+#------------------------------- Viscosity -----------------------------------
+#-----------------------------------------------------------------------------
+variable    p equal 100000   # correlation length  (or Nrepeat)
+variable    s equal 5       # sample interval     (or Nevery)
+variable    d equal $p*$s   # dump interval       (or Nfreq)
+variable    d equal 100000*$s   
+variable    d equal 100000*5   
+
+thermo 20000
+# convert from LAMMPS metal units to SI
+
+variable    kB equal 1.3806504e-23    # [J/K] Boltzmann
+variable    bar2Pa equal 100000.0
+variable    A2m equal 1.0e-10
+variable    ps2s equal 1.0e-12
+variable    e2Q equal 1.602178834e-19
+variable    convert_v equal ${bar2Pa}*${bar2Pa}*${ps2s}*${A2m}*${A2m}*${A2m}
+variable    convert_v equal 100000*${bar2Pa}*${ps2s}*${A2m}*${A2m}*${A2m}
+variable    convert_v equal 100000*100000*${ps2s}*${A2m}*${A2m}*${A2m}
+variable    convert_v equal 100000*100000*1e-12*${A2m}*${A2m}*${A2m}
+variable    convert_v equal 100000*100000*1e-12*1e-10*${A2m}*${A2m}
+variable    convert_v equal 100000*100000*1e-12*1e-10*1e-10*${A2m}
+variable    convert_v equal 100000*100000*1e-12*1e-10*1e-10*1e-10
+variable    convert_ec equal ${e2Q}*${e2Q}/${ps2s}/${A2m}
+variable    convert_ec equal 1.602178834e-19*${e2Q}/${ps2s}/${A2m}
+variable    convert_ec equal 1.602178834e-19*1.602178834e-19/${ps2s}/${A2m}
+variable    convert_ec equal 1.602178834e-19*1.602178834e-19/1e-12/${A2m}
+variable    convert_ec equal 1.602178834e-19*1.602178834e-19/1e-12/1e-10
+
+velocity all create $T 36239 dist gaussian
+velocity all create 280 36239 dist gaussian
+
+fix 1 all npt temp $T $T 0.1 iso $P $P 1
+fix 1 all npt temp 280 $T 0.1 iso $P $P 1
+fix 1 all npt temp 280 280 0.1 iso $P $P 1
+fix 1 all npt temp 280 280 0.1 iso 0 $P 1
+fix 1 all npt temp 280 280 0.1 iso 0 0 1
+run 500000
+Extrapolation control is off
+Neighbor list info ...
+  update: every = 1 steps, delay = 1 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 10.5
+  ghost atom cutoff = 10.5
+  binsize = 5.25, bins = 5 5 5
+  2 neighbor lists, perpetual/occasional/extra = 2 0 0
+  (1) pair mlip4_long_range, perpetual
+      attributes: full, newton on
+      pair build: full/bin/atomonly
+      stencil: full/bin/3d
+      bin: standard
+  (2) fix mlip4_qeq, perpetual, copy from (1)
+      attributes: full, newton on
+      pair build: copy
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 3.664 | 3.667 | 3.67 Mbytes
+   Step         TotEng         PotEng         KinEng          Temp         Enthalpy        Volume         Press         Density    
+         0  -6592.8244     -6634.1928      41.368417      280           -6596.4173      12557.283     -458.41515      1.2111071    
+     20000  -6598.877      -6642.1547      43.277623      292.92237     -6611.3379      12708.748     -1570.9257      1.1966729    
+     40000  -6601.5551     -6642.4775      40.922386      276.98106     -6598.5759      12653.089      377.23154      1.2019368    
+     60000  -6598.8892     -6640.5978      41.708631      282.30272     -6627.448       12468.467     -3669.761       1.2197341    
+     80000  -6600.7379     -6641.9251      41.187207      278.77349     -6598.2001      12631.722      321.88881      1.20397      
+    100000  -6603.3691     -6641.9826      38.613471      261.35329     -6607.653       12535.401     -547.53528      1.2132212    
+    120000  -6600.2199     -6641.4455      41.225607      279.0334      -6590.2338      12457.14       1284.3572      1.2208431    
+    140000  -6598.7063     -6641.4685      42.762141      289.43335     -6578.6712      12466.837      2574.812       1.2198935    
+    160000  -6602.4367     -6643.0249      40.58822       274.71928     -6609.7249      12342.633     -946.06986      1.2321694    
+    180000  -6601.4997     -6641.6804      40.180716      271.96111     -6592.0616      12597.926      1200.3259      1.2071999    
+    200000  -6600.3306     -6639.9922      39.661615      268.4476      -6599.0414      12538.434      164.72898      1.2129277    
+    220000  -6601.5367     -6641.8566      40.31996       272.90357     -6611.7498      12705.418     -1287.891       1.1969865    
+    240000  -6600.939      -6641.1232      40.184155      271.98438     -6582.0223      12732.132      2380.4353      1.194475     
+    260000  -6601.3644     -6642.5001      41.135681      278.42474     -6618.3491      12788.15      -2127.9498      1.1892427    
+    280000  -6598.1789     -6639.9216      41.742747      282.53363     -6586.2326      12428.635      1540.0028      1.2236432    
+    300000  -6602.2131     -6642.7227      40.509649      274.18747     -6604.4569      12701.585     -283.04137      1.1973477    
+    320000  -6601.0133     -6642.264       41.250715      279.20334     -6585.3723      12573.156      1993.0995      1.2095781    
+    340000  -6602.269      -6643.062       40.793005      276.10536     -6601.1944      12633.202      136.27911      1.2038289    
+    360000  -6597.7219     -6639.5952      41.873248      283.41693     -6600.2663      12719.703     -320.48698      1.1956422    
+    380000  -6600.405      -6641.378       40.972983      277.32353     -6611.2971      12650.497     -1379.4744      1.2021831    
+    400000  -6604.2452     -6644.5367      40.291478      272.7108      -6584.3374      12323.584      2588.1961      1.2340739    
+    420000  -6599.8145     -6641.3798      41.565266      281.33236     -6610.2416      12389.858     -1348.3561      1.2274729    
+    440000  -6599.7378     -6641.1287      41.390882      280.15206     -6602.1934      12381.692     -317.75471      1.2282824    
+    460000  -6600.1447     -6640.9159      40.771247      275.95808     -6594.6535      12698.44       692.82588      1.1976443    
+    480000  -6601.6699     -6642.0921      40.422145      273.59521     -6631.5072      12771.148     -3743.1648      1.1908259    
+    500000  -6600.7218     -6641.0614      40.339632      273.03673     -6614.5158      12745.668     -1733.9591      1.1932065    
+Loop time of 8387.56 on 16 procs for 500000 steps with 1144 atoms
+
+Performance: 5.150 ns/day, 4.660 hours/ns, 59.612 timesteps/s, 68.196 katom-step/s
+98.2% CPU use with 16 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 7314.7     | 7345.6     | 7396.3     |  28.1 | 87.58
+Neigh   | 97.85      | 99.548     | 102.26     |  11.9 |  1.19
+Comm    | 207.76     | 258.87     | 290.41     | 151.6 |  3.09
+Output  | 0.0011166  | 0.0014317  | 0.0060887  |   3.2 |  0.00
+Modify  | 676.72     | 679.02     | 681.06     |   4.6 |  8.10
+Other   |            | 4.518      |            |       |  0.05
+
+Nlocal:           71.5 ave          84 max          59 min
+Histogram: 1 0 0 3 5 4 1 0 0 2
+Nghost:        2486.81 ave        2551 max        2417 min
+Histogram: 2 2 1 2 0 1 2 3 1 2
+Neighs:              0 ave           0 max           0 min
+Histogram: 16 0 0 0 0 0 0 0 0 0
+FullNghs:      31070.4 ave       36606 max       25477 min
+Histogram: 1 0 1 3 5 3 0 1 0 2
+
+Total # of neighbors = 497126
+Ave neighs/atom = 434.5507
+Neighbor list builds = 101666
+Dangerous builds = 0
+unfix 1
+
+thermo ${d}
+thermo 500000
+
+#MSD
+compute msdP P msd com yes
+compute msdLi Li msd com yes
+compute msdSol Sol msd com yes
+
+#electric conductivity
+# Define computes for charge current
+
+variable cfx_manual atom vx*v_q_mult
+variable cfy_manual atom vy*v_q_mult
+variable cfz_manual atom vz*v_q_mult
+
+compute jcx_manual EC_calc_manual reduce sum v_cfx_manual
+compute jcy_manual EC_calc_manual reduce sum v_cfy_manual
+compute jcz_manual EC_calc_manual reduce sum v_cfz_manual
+
+# Define fix for autocorrelation
+fix acf_manual EC_calc_manual ave/correlate $s $p $d c_jcx_manual c_jcy_manual c_jcz_manual type auto file ccaf_manual.dat ave running
+fix acf_manual EC_calc_manual ave/correlate 5 $p $d c_jcx_manual c_jcy_manual c_jcz_manual type auto file ccaf_manual.dat ave running
+fix acf_manual EC_calc_manual ave/correlate 5 100000 $d c_jcx_manual c_jcy_manual c_jcz_manual type auto file ccaf_manual.dat ave running
+fix acf_manual EC_calc_manual ave/correlate 5 100000 500000 c_jcx_manual c_jcy_manual c_jcz_manual type auto file ccaf_manual.dat ave running
+
+variable     scale_ec equal ${convert_ec}/(${kB}*$T*$V)*$s*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(${kB}*$T*$V)*$s*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(1.3806504e-23*$T*$V)*$s*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(1.3806504e-23*280*$V)*$s*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(1.3806504e-23*280*12745.6677118622)*$s*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(1.3806504e-23*280*12745.6677118622)*5*${dt}
+variable     scale_ec equal 2.5669770161176e-16/(1.3806504e-23*280*12745.6677118622)*5*0.001
+variable     ec11_manual equal trap(f_acf_manual[3])*${scale_ec}
+variable     ec11_manual equal trap(f_acf_manual[3])*0.0260487950134137
+variable     ec22_manual equal trap(f_acf_manual[4])*${scale_ec}
+variable     ec22_manual equal trap(f_acf_manual[4])*0.0260487950134137
+variable     ec33_manual equal trap(f_acf_manual[5])*${scale_ec}
+variable     ec33_manual equal trap(f_acf_manual[5])*0.0260487950134137
+
+thermo_style custom step etotal temp press enthalpy vol density c_msdP[4] c_msdLi[4] c_msdSol[4]
+dump force all custom 10000 lammps.dump id type x y z q
+dump_modify force sort id
+
+fix 2 all npt temp $T $T 0.1 iso $P $P 1
+fix 2 all npt temp 280 $T 0.1 iso $P $P 1
+fix 2 all npt temp 280 280 0.1 iso $P $P 1
+fix 2 all npt temp 280 280 0.1 iso 0 $P 1
+fix 2 all npt temp 280 280 0.1 iso 0 0 1
+run 2500000
+Extrapolation control is off
+Per MPI rank memory allocation (min/avg/max) = 5.181 | 5.184 | 5.187 Mbytes
+   Step         TotEng          Temp          Press         Enthalpy        Volume        Density       c_msdP[4]      c_msdLi[4]    c_msdSol[4]  
+    500000  -6600.7218      273.03673     -1733.9591     -6614.5158      12745.668      1.1932065      0              0              1.5978816e-29
+   1000000  -6601.8061      274.43967     -1829.9374     -6616.4238      12798.283      1.1883012      23.243164      12.075583      66.739169    
+   1500000  -6598.2386      291.34308      626.67664     -6593.3244      12563.856      1.2104734      51.456954      33.983883      122.25888    
+   2000000  -6602.8249      270.28215     -456.34478     -6606.4385      12686.924      1.1987314      104.39598      19.712494      164.05414    
+   2500000  -6603.4381      279.50685      1651.5012     -6590.5301      12522.443      1.2144766      138.6086       55.018767      211.82801    
+   3000000  -6599.7029      286.8859      -813.47574     -6606.0204      12442.576      1.2222721      150.06018      46.118717      248.63824    
+Loop time of 42943.3 on 16 procs for 2500000 steps with 1144 atoms
+
+Performance: 5.030 ns/day, 4.771 hours/ns, 58.216 timesteps/s, 66.599 katom-step/s
+98.2% CPU use with 16 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 36780      | 36870      | 36949      |  22.6 | 85.86
+Neigh   | 494.26     | 497.32     | 500.08     |   8.6 |  1.16
+Comm    | 1208.1     | 1290.3     | 1382.5     | 121.5 |  3.00
+Output  | 0.12589    | 0.62003    | 0.66508    |  16.2 |  0.00
+Modify  | 4250.7     | 4256.2     | 4262.7     |   5.0 |  9.91
+Other   |            | 28.93      |            |       |  0.07
+
+Nlocal:           71.5 ave          83 max          61 min
+Histogram: 2 0 2 2 1 6 0 1 0 2
+Nghost:        2537.56 ave        2563 max        2495 min
+Histogram: 1 2 0 0 0 3 3 1 3 3
+Neighs:              0 ave           0 max           0 min
+Histogram: 16 0 0 0 0 0 0 0 0 0
+FullNghs:      31842.9 ave       37431 max       27010 min
+Histogram: 2 0 2 2 3 4 0 1 1 1
+
+Total # of neighbors = 509486
+Ave neighs/atom = 445.3549
+Neighbor list builds = 509628
+Dangerous builds = 0
+unfix 2
+
+print "All done!"
+All done!
+variable     ec_manual equal (v_ec11_manual+v_ec22_manual+v_ec33_manual)/3.0
+print        "average electric conductivity: ${ec_manual} [S/m] @ $T K"
+average electric conductivity: 0.935527195777164 [S/m] @ 280 K
+
+Total wall time: 14:15:51

@@ -1,0 +1,120 @@
+#-----------------------------------------------------------------------------
+#----------------------------- General setting -------------------------------
+#-----------------------------------------------------------------------------
+clear
+units metal
+dimension 3
+boundary p p p
+atom_style charge
+
+#-----------------------------------------------------------------------------
+#---------------------------- Importing atoms --------------------------------
+#-----------------------------------------------------------------------------
+read_data ini_conf.data
+
+#-----------------------------------------------------------------------------
+#------------------------- Interatomic Potential -----------------------------
+#-----------------------------------------------------------------------------
+pair_style mlip4_long_range mlip_filename=/home/m.polovinkin/ECEMC/charges_calcs/mtp_edqrd/pot.json
+pair_coeff * *
+
+fix qeq all mlip4_qeq /home/m.polovinkin/ECEMC/charges_calcs/mtp_edqrd/equil.json 1 0
+
+#-----------------------------------------------------------------------------
+#-------------------- Grouping for MSD calculations---------------------------
+#-----------------------------------------------------------------------------
+
+group H type 1
+group C type 2
+group O type 3
+group F type 4
+group Li type 5
+group P type 6
+
+group Sol type 1 2 3
+group EC_calc_manual type 5 6
+
+variable manual_q_Li equal 1.0    # +1 charge for Li
+variable manual_q_P  equal -1.0   # -1 charge for P
+
+variable q_mult atom (type==5)*${manual_q_Li} + (type==6)*${manual_q_P} + (type!=5&&type!=6)*0.0
+
+#-----------------------------------------------------------------------------
+#----------------------------- Other Settings --------------------------------
+#-----------------------------------------------------------------------------
+variable T equal 280
+variable P equal 0
+variable V equal vol
+variable dt equal 0.001
+timestep ${dt}
+
+neighbor 0.5 bin
+neigh_modify delay 1 check yes
+
+#-----------------------------------------------------------------------------
+#----------------------------- Output Settings -------------------------------
+#-----------------------------------------------------------------------------
+thermo_style custom step etotal pe ke temp enthalpy vol press density
+
+#-----------------------------------------------------------------------------
+#------------------------------- Viscosity -----------------------------------
+#-----------------------------------------------------------------------------
+variable    p equal 100000   # correlation length  (or Nrepeat)
+variable    s equal 5       # sample interval     (or Nevery)
+variable    d equal $p*$s   # dump interval       (or Nfreq)
+
+thermo 20000
+# convert from LAMMPS metal units to SI
+
+variable    kB equal 1.3806504e-23    # [J/K] Boltzmann
+variable    bar2Pa equal 100000.0
+variable    A2m equal 1.0e-10
+variable    ps2s equal 1.0e-12
+variable    e2Q equal 1.602178834e-19
+variable    convert_v equal ${bar2Pa}*${bar2Pa}*${ps2s}*${A2m}*${A2m}*${A2m}
+variable    convert_ec equal ${e2Q}*${e2Q}/${ps2s}/${A2m}
+
+velocity all create $T 24820 dist gaussian
+
+fix 1 all npt temp $T $T 0.1 iso $P $P 1
+run 500000
+unfix 1
+
+thermo ${d}
+
+#MSD
+compute msdP P msd com yes
+compute msdLi Li msd com yes
+compute msdSol Sol msd com yes
+
+#electric conductivity
+# Define computes for charge current
+
+variable cfx_manual atom vx*v_q_mult
+variable cfy_manual atom vy*v_q_mult
+variable cfz_manual atom vz*v_q_mult
+
+compute jcx_manual EC_calc_manual reduce sum v_cfx_manual
+compute jcy_manual EC_calc_manual reduce sum v_cfy_manual
+compute jcz_manual EC_calc_manual reduce sum v_cfz_manual
+
+# Define fix for autocorrelation
+fix acf_manual EC_calc_manual ave/correlate $s $p $d c_jcx_manual c_jcy_manual c_jcz_manual type auto file ccaf_manual.dat ave running
+
+variable     scale_ec equal ${convert_ec}/(${kB}*$T*$V)*$s*${dt}
+variable     ec11_manual equal trap(f_acf_manual[3])*${scale_ec}
+variable     ec22_manual equal trap(f_acf_manual[4])*${scale_ec}
+variable     ec33_manual equal trap(f_acf_manual[5])*${scale_ec}
+
+thermo_style custom step etotal temp press enthalpy vol density c_msdP[4] c_msdLi[4] c_msdSol[4]
+dump force all custom 10000 lammps.dump id type x y z q
+dump_modify force sort id
+
+fix 2 all npt temp $T $T 0.1 iso $P $P 1
+run 2500000
+unfix 2
+
+print "All done!"
+variable     ec_manual equal (v_ec11_manual+v_ec22_manual+v_ec33_manual)/3.0
+print        "average electric conductivity: ${ec_manual} [S/m] @ $T K"
+
